@@ -190,7 +190,7 @@
                 </div>
 
                 <div class="card-body" id="historicoEntradas">
-                    <div class="Empty-state">
+                    <div class="empty-state">
                         <div class="empty-icon">📦</div>
                         <p>Nenhuma entrada registrada.</p>
                     </div>
@@ -210,7 +210,7 @@
 
             <div class="card-body">
 
-                <div class="seaech-bar">
+                <div class="search-bar">
                     <input type="text" class="search-input" id="buscaMed"
                         placeholder="🔍Buscar medicamento..."
                         oninput="filtrarTabela()">
@@ -482,7 +482,7 @@
                     <td>
                         <div class="action-row">
                             <button class="btn-sm btn-success"
-                                onclick="abrirModalEditar(${m.id}, '${String(m.nome).replace(/'/g, "\\'")}')">
+                                onclick="abrirModalEditar(${m.id}, '${String(m.nome).replace(/'/g, "\\'")}', ${m.quantidade})">
                                 ✏️ Editar
                             </button>
                         </div>
@@ -545,7 +545,7 @@
                         responsavel: Usuario.nome || "Almoxerifado"
                     });
 
-                    renderizarHistoricos();
+                    carregarHistoricoEntradas();
                     carregarEstoque();
                 })
                 .catch(() => showToast("❌ Erro ao registrar entrada.", "error"));
@@ -617,7 +617,7 @@
                         responsavel: Usuario.nome || "Almoxerifado"
                     });
 
-                    renderizarHistoricos();
+                    carregarHistoricoEntradas();
                     carregarEstoque();
                 })
                 .catch(() => showToast("❌ Erro ao repor estoque.", "error"));
@@ -626,126 +626,119 @@
         // CARREGAR ESTOQUE AO ABRIR A PÁGINA
         carregarEstoque();
 
-    
+        // Modal Editar quantidade
+        function abrirModalEditar(id, nome, qtdAtual) {
+            editandoId = id;
+            document.getElementById("modalMedNome").textContent =
+                `💊 ${nome} -Estoque atual: ${qtdAtual}`;
+            document.getElementById("modalQtn").value = "10";
+            document.getElementById("modalEditar").classList.add("open");
+        }
 
-//Modal Editar quantidade
-function abrirModalEditar(id, nome, qtdAtual) {
-    editandoId = id;
-    document.getElementById("modalMedNome").textContent =
-     `💊 ${nome} -Estoque atual: ${qtdAtual}`;
-    document.getElementById("modalQtn").value = "10";
-    document.getElementById("modalEditar").classList.add("open");
-}
+        function fecharModal() {
+            document.getElementById("modalEditar").classList.remove("open");
+            editandoId = null;
+        }
 
-function fecharModal() {
-    document.getElementById("modalEditar").classList.remove("open");
-    editandoId = null;
-}
+        function confirmarEdicao() {
+            const qtd = parseInt(document.getElementById("modalQtn").value);
 
-function confirmarEdicao() {
-    const qtd = parseInt(document.getElementById("modalQtn").value);
-
-    if (isNaN(qtd)) {
-        showToast("⚠️ Informe uma quantidade válida.",
-         "warning");
-        return;
-    }
-      fetch(`/estoque/${editandoId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quantidade: qtd })
-    })
-        .then(r => r.json())
-        .then(data => {
-            const acao = qtd > 0 ? `+${qtd}`
-             : `${qtd}`;
-             showToast(`✅ ${acao}
-              ${data.medicamento.unidade}.
-                Novo total:
-                 ${data.medicamento.quantidade}`, "success");
-           fecharModal();
-            carregarEstoque();
-        })
-        .catch(() => showToast("❌ Erro ao atualizar.", "error"));     
-}
-
-  
-// HISTÓRICO DE ENTRADAS
-function removerMedicamento(id, nome) {
-
-    if (!confirm(`Tem certeza que deseja REMOVER? "${nome}"
-    do estoque?\nEsta ação não pode ser desfeita.`)) {
-        return;
-    }
-
-    fetch(`/estoque/${id}`, {
-        method: "DELETE"
-    })
-        .then(r => r.json())
-        .then(data => {
-            if (data.erro) {
-                showToast(data.erro, "error");
+            if (isNaN(qtd)) {
+                showToast("⚠️ Informe uma quantidade válida.",
+                    "warning");
                 return;
             }
 
-            showToast(`🗑️ "${nome}" removido do estoque.`, "success");
-            carregarEstoque();
-        })
-        .catch(() => showToast("❌ Erro ao remover medicamento.", "error"));
-}
+            fetch(`/estoque/${editandoId}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ quantidade: qtd })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    const acao = qtd > 0 ? `+${qtd}`
+                        : `${qtd}`;
+                    showToast(`✅ ${acao}
+              ${data.medicamento.unidade}.
+                Novo total:
+                 ${data.medicamento.quantidade}`, "success");
+                    fecharModal();
+                    carregarEstoque();
+                })
+                .catch(() => showToast("❌ Erro ao atualizar.", "error"));
+        }
 
-//HISTORICO DE ENTRADAS (LOCAL)
-function carregarHistoricoEntradas() {
-    const div = document.getElementById("historicoEntradas");
-    if (historicoEntradas.length === 0) {
-        div.innerHTML = `
-            <div class="empty-state">
-                <div class="empty-icon">📋</div>
-                <p>Nenhuma entrada registrada nessa sessão.</p>
-            </div>`;
-        return;
-    }
-    div.innerHTML = historicoEntradas.slice(0, 15).map(h => `
-        <div class="historico-item">
-            <div class="hist-icon">
-                ${h.tipo === "reposicao" ? "📦" : "📥"}
-            </div>
-        </div>
-        <div class="hist-info">
-            <div class="hist-med">${h.nome}</div>
-            <div class="hist-sub"> 🕑 ${h.hora} - 
-                ${h.responsavel}
-                ${h.tipo === "reposicao" ? "Reposição"
-                 : "novo Cadastro"}</div>
-            </div>
+        // HISTÓRICO DE ENTRADAS
+        function removerMedicamento(id, nome) {
 
-            <div class="hist-qty-pos">+${h.qtd} 
-                ${h.unidade}</div>
-                </dio>               
-    `).join("");
-}          
+            if (!confirm(`Tem certeza que deseja REMOVER? "${nome}"
+    do estoque?\nEsta ação não pode ser desfeita.`)) {
+                return;
+            }
 
+            fetch(`/estoque/${id}`, {
+                method: "DELETE"
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.erro) {
+                        showToast(data.erro, "error");
+                        return;
+                    }
 
-//FECHAR MODAL AO CLICAR FORA
-document.getElementById("modalEditar")
-.addEventListener("click", function(e) {
-    if (e.target === this) {
-        fecharModal();
-    }
-});
+                    showToast(`🗑️ "${nome}" removido do estoque.`, "success");
+                    carregarEstoque();
+                })
+                .catch(() => showToast("❌ Erro ao remover medicamento.", "error"));
+        }
 
-//INICIALIZAÇÃO
-carregarEstoque();
-sentInterval(carregarEstoque, 30000); // Atualiza a cada 60 segundos
+        // HISTÓRICO DE ENTRADAS (LOCAL)
+        function carregarHistoricoEntradas() {
+            const div = document.getElementById("historicoEntradas");
 
-</script>
+            if (historicoEntradas.length === 0) {
+                div.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📋</div>
+                        <p>Nenhuma entrada registrada nessa sessão.</p>
+                    </div>`;
+                return;
+            }
+
+            div.innerHTML = historicoEntradas.slice(0, 15).map(h => `
+                <div class="historico-item">
+                    <div class="hist-icon">
+                        ${h.tipo === "Reposição" ? "📦" : "📥"}
+                    </div>
+
+                    <div class="hist-info">
+                        <div class="hist-med">${h.nome}</div>
+                        <div class="hist-sub">
+                            🕑 ${h.hora} - ${h.responsavel}
+                            ${h.tipo === "Reposição" ? "Reposição" : "Novo Cadastro"}
+                        </div>
+                    </div>
+
+                    <div class="hist-qty-pos">
+                        +${h.qtd} ${h.unidade}
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        // FECHAR MODAL AO CLICAR FORA
+        document.getElementById("modalEditar")
+            .addEventListener("click", function(e) {
+                if (e.target === this) {
+                    fecharModal();
+                }
+            });
+
+        // INICIALIZAÇÃO
+        carregarEstoque();
+        setInterval(carregarEstoque, 30000); // Atualiza a cada 60 segundos
+
+    </script>
 
 </body>
 </html>
-
-                                                       
-
-
-
-
-  

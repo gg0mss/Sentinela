@@ -20,6 +20,11 @@
       "usuario": "enzo",
       "senha": "123",
       "tipo": "medico"
+    },
+    {
+      "usuario": "felipé",
+      "senha": "1212",
+      "tipo": "medico"
     }
   ],
   "pacientes": [
@@ -28,7 +33,7 @@
       "nome": "sasa",
       "cpf": "55555555555555",
       "tipo": "Convenio",
-      "status": "triagem",
+      "status": "aguardando_medico",
       "createdAt": "2026-11-04T15:54:35.670Z"
     },
     {
@@ -106,7 +111,37 @@
       "risco": "vermelho",
       "status": "aguardando_medico",
       "createdAt": "2026-11-04T15:43:48.806Z"
+    },
+    {
+      "id": 1795789792342,
+      "pacienteId": 1793807675670,
+      "nome": "sasa",
+      "sintoma": "Falta de ar",
+      "temperatura": 34,
+      "alergia": "NAO",
+      "observacao": "",
+      "risco": "verde",
+      "status": "aguardando_medico",
+      "createdAt": "2026-11-27T14:29:52.342Z"
     }
   ],
-  "consultas": []
+  "consultas": [],
+  "estoque": [
+    {
+      "id": 1796210261812,
+      "nome": "Paracetamol",
+      "quantidade": 36,
+      "unidade": "frascos",
+      "categoria": "Antialergico",
+      "createdAt": "2026-12-02T11:17:41.812Z"
+    },
+    {
+      "id": 1796211171568,
+      "nome": "Dipirona",
+      "quantidade": 45,
+      "unidade": "comprimidos",
+      "categoria": "Antibiótico",
+      "createdAt": "2026-12-02T11:32:51.568Z"
+    }
+  ]
 }
