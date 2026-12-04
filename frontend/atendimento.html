@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head><link rel="stylesheet" href="style.css"></head>
@@ -21,7 +22,7 @@
 
 <script>
 function cadastrar(){
- fetch("http://localhost:3000/atendimento",{
+ fetch("/atendimento",{
   method:"POST",
   headers:{"Content-Type":"application/json"},
   body: JSON.stringify({
