@@ -7,8 +7,6 @@
   <title>Painel Médico - Sistema Hospitalar</title>
 
   <link rel="stylesheet" href="css/style.css">
-
- 
 </head>
 
 <body>
@@ -371,6 +369,7 @@
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
+            triagemId: pacienteSelecionado.id,
             paciente,
             diagnostico,
             medicacao,
@@ -412,6 +411,5 @@
 </body>
 
 <div id="menu-container"></div>
-
 
 </html>
